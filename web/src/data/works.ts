@@ -1,9 +1,9 @@
-// 作品集数据（双语）。5 大板块 → 点击展开作品详情。
-// 纯数据驱动：增删板块 / 作品只改本文件，Works.jsx 仅负责渲染。
+// 作品集数据（英文；zh 键复用同一份数据，保持模板的 lang 结构可用）。
+// 纯数据驱动：增删板块 / 作品只改本文件，Works.tsx 仅负责渲染。
 //
 // 板块字段：
 //   id        唯一标识（用于 framer layoutId 共享元素动画）
-//   no        编号 '01'…'05'
+//   no        编号 '01'…'04'
 //   title     板块标题
 //   tagline   索引行右侧一句话
 //   items[]   扁平作品列表：{ name, meta?, tags?, link? }
@@ -51,169 +51,152 @@ export interface WorksLang {
   sections: WorkSection[]
 }
 
+const WORKS_EN: WorksLang = {
+  title: 'Selected work',
+  closeLabel: 'Back',
+  openLabel: 'Open',
+  hint: 'Keep scrolling',
+  awardsLabel: 'Stack',
+  visitLabel: 'Visit',
+  detailPlaceholder:
+    'A longer write-up of this project is on the way — the problem, the architecture, and what I would do differently. Ask me about it in the meantime.',
+  phImageLabel: 'Screenshots coming soon',
+  phButtonLabel: 'Link',
+  countLabel: (n) => `${n} projects`,
+  sections: [
+    {
+      id: 'platform',
+      no: '01',
+      title: 'Booking & Configuration',
+      tagline: 'MSC Cruises · 2025 – Now',
+      items: [
+        {
+          name: 'Booking platform',
+          meta: 'Spring Boot microservices',
+          tags: ['Java', 'PostgreSQL'],
+        },
+        {
+          name: 'Inventory management',
+          meta: 'Cross-service consistency',
+          tags: ['Root-cause analysis'],
+        },
+        {
+          name: 'Configuration tooling',
+          meta: 'Legacy 4GL integration',
+          tags: ['Spring MVC', 'PostgreSQL'],
+        },
+        {
+          name: 'Production problem solving',
+          meta: 'Core team member',
+          tags: ['Defect triage'],
+        },
+      ],
+      footer: 'Enterprise applications supporting the core booking, inventory and configuration platforms.',
+    },
+    {
+      id: 'messaging',
+      no: '02',
+      title: 'Messaging & Security',
+      tagline: 'Expedia UMP · 2024 – 2025',
+      items: [
+        {
+          name: 'Unified Messaging Platform',
+          meta: 'Email · SMS · push',
+          tags: ['Java', 'Spring Boot'],
+        },
+        {
+          name: 'Security remediation programme',
+          meta: 'Vulnerability assessment and fixes across legacy services',
+          tags: ['Hardening'],
+        },
+        {
+          name: 'Legacy decommissioning',
+          meta: 'Service and AWS resource retirement',
+          tags: ['AWS', 'Migration'],
+        },
+      ],
+      footer: 'Centralised outbound-communications platform shared across Expedia teams.',
+    },
+    {
+      id: 'care',
+      no: '03',
+      title: 'Care & Clinical Data',
+      tagline: 'NeedStreet · Travancore Analytics',
+      items: [
+        {
+          name: 'Virtual Medical Practice',
+          meta: 'Online consultations and remote patient monitoring',
+          tags: ['Spring Boot', 'MySQL', 'JOOQ'],
+        },
+        {
+          name: 'Clinical data validating tool',
+          meta: 'Validation for NDA / PMDA submissions',
+          tags: ['Java', 'Angular'],
+        },
+        {
+          name: 'Clinical data scraper',
+          meta: 'Trial-registry aggregation to Excel / CSV',
+          tags: ['Hibernate', 'Gradle'],
+        },
+        {
+          name: 'Clinical data analyser',
+          meta: 'Drug comparison and analysis',
+          tags: ['REST APIs'],
+        },
+      ],
+      footer: 'Healthcare and life-sciences tooling, from patient-facing care to regulatory data.',
+    },
+    {
+      id: 'enterprise',
+      no: '04',
+      title: 'Enterprise Systems',
+      tagline: 'Travancore Analytics · 2017 – 2020',
+      items: [
+        {
+          name: 'Recruitment management system',
+          meta: 'Assessment, interview and hiring workflow',
+          tags: ['Angular', 'Spring Boot'],
+        },
+        {
+          name: 'Logistics platform',
+          meta: 'Freight booking, quotes, rate cards, claims',
+          tags: ['Angular 8', 'ASP.NET'],
+        },
+        {
+          name: 'Consignment tracking',
+          meta: 'Replaced enterprise scanning hardware',
+          tags: ['Android', 'Java'],
+        },
+        {
+          name: 'Central authentication service',
+          meta: 'Shared OAuth / JWT auth for Java applications',
+          tags: ['OAuth 2.0'],
+        },
+        {
+          name: 'WebSocket chat',
+          meta: 'Real-time messaging for in-house apps',
+          tags: ['WebSockets'],
+        },
+        {
+          name: 'White-label eCommerce',
+          meta: 'Multi-tenant storefront platform',
+          tags: ['Java', 'Spring'],
+        },
+      ],
+      footer: 'Internal platforms and shared infrastructure built as part of a product engineering team.',
+    },
+  ],
+}
+
 export const WORKS: Record<'zh' | 'en', WorksLang> = {
-  zh: {
-    title: 'Works',
-    closeLabel: '返回',
-    openLabel: '展开作品',
-    hint: '继续下滑',
-    awardsLabel: '获奖',
-    visitLabel: '访问作品',
-    detailPlaceholder: '你的作品介绍',
-    phImageLabel: '图片 / 视频',
-    phButtonLabel: '跳转按钮',
-    countLabel: (n) => `${n} 件作品`,
-    sections: [
-      {
-        id: 'ad',
-        no: '01',
-        title: '广告项目',
-        tagline: '坏打印机工作室',
-        items: [
-          { name: '谁在弹古琴', meta: '互动项目', slug: 'guqin' },
-          { name: '新加坡联合早报 · 校园时光机', meta: '互动项目', slug: 'time-machine' },
-          { name: '动画合集', meta: '动画', slug: 'animation-collection' },
-          { name: '其他作品', slug: 'other-works' },
-        ],
-        awards: ['虎啸奖', 'FWA', 'Awwwards'],
-      },
-      {
-        id: 'maker',
-        no: '02',
-        title: '自媒体',
-        tagline: '23 万关注 ｜ 年更博主',
-        items: [
-          {
-            name: '我把工作室的玻璃墙改造成了游戏机',
-            meta: '1700 万 播放',
-            tags: ['B站每周必看', 'B站热搜'],
-            slug: 'glass-wall-arcade',
-          },
-          {
-            name: '我把代码写入狗狗的衣服里',
-            meta: '900 万 播放',
-            tags: ['微博 / 抖音 / B站 三平台热搜榜'],
-            slug: 'dog-code-clothes',
-          },
-          {
-            name: '我把 Switch 放大十倍，做成了智能猫窝',
-            meta: '500 万 播放',
-            tags: ['B站每周必看'],
-            slug: 'switch-cat-house',
-          },
-          { name: '我们在80年代的红白机游戏里结婚啦！！', slug: 'retro-game-wedding' },
-        ],
-        footer: '3D 建模 · 3D 打印 · PCB 设计 · 嵌入式开发 · 软件开发 · 动画包装',
-      },
-      {
-        id: 'product',
-        no: '03',
-        title: '产品',
-        tagline: 'ZOOOP',
-        items: [
-          { name: 'ZOOOP', meta: 'AI 原生创作平台', link: 'https://zooop.ai/', slug: 'zooop' },
-        ],
-      },
-      {
-        id: 'graphics',
-        no: '04',
-        title: '个人业余作品',
-        tagline: 'Raymarching · WebGL · Blender',
-        items: [
-          { name: 'Raymarching', slug: 'raymarching' },
-          { name: 'WebGL', slug: 'webgl' },
-          { name: 'Blender', slug: 'blender' },
-          { name: '其他业余作品', slug: 'other-side-works' },
-        ],
-      },
-    ],
-  },
-  en: {
-    title: 'Works',
-    closeLabel: 'Back',
-    openLabel: 'Explore',
-    hint: 'Keep scrolling',
-    awardsLabel: 'Awards',
-    visitLabel: 'Visit site',
-    detailPlaceholder: 'Your work description',
-    phImageLabel: 'Image / Video',
-    phButtonLabel: 'Link button',
-    countLabel: (n) => `${n} works`,
-    sections: [
-      {
-        id: 'ad',
-        no: '01',
-        title: 'Advertising',
-        tagline: 'HOTSAR · Bad Printer',
-        items: [
-          { name: 'Who’s Talking About Guqin', meta: 'Interactive', slug: 'guqin' },
-          { name: 'Lianhe Zaobao · Campus Time Machine', meta: 'Interactive', slug: 'time-machine' },
-          { name: 'Animation Reel', meta: 'Animation', slug: 'animation-collection' },
-          { name: 'Other works', slug: 'other-works' },
-        ],
-        awards: ['Tiger Roar', 'FWA', 'Awwwards'],
-      },
-      {
-        id: 'maker',
-        no: '02',
-        title: 'Content Creator',
-        tagline: '230K followers',
-        items: [
-          {
-            name: '“I Turned the Studio’s Glass Wall into a Game Console”',
-            meta: '17M views',
-            tags: ['Bilibili Weekly Picks', 'Bilibili Trending'],
-            slug: 'glass-wall-arcade',
-          },
-          {
-            name: '“I Wrote Code into My Dog’s Clothes”',
-            meta: '9M views',
-            tags: ['Trending on Weibo / Douyin / Bilibili'],
-            slug: 'dog-code-clothes',
-          },
-          {
-            name: '“I Made a 10× Switch into a Smart Cat House”',
-            meta: '5M views',
-            tags: ['Bilibili Weekly Picks'],
-            slug: 'switch-cat-house',
-          },
-          { name: '“We Got Married in an 80s Famicom Game!!”', slug: 'retro-game-wedding' },
-        ],
-        footer: 'Tech: 3D modeling · 3D printing · PCB design · embedded · software · motion graphics',
-      },
-      {
-        id: 'product',
-        no: '03',
-        title: 'Products',
-        tagline: 'ZOOOP',
-        items: [
-          { name: 'ZOOOP', meta: 'AI-native creation platform', link: 'https://zooop.ai/', slug: 'zooop' },
-        ],
-      },
-      {
-        id: 'graphics',
-        no: '04',
-        title: 'Side Projects',
-        tagline: 'Raymarching · WebGL · Blender',
-        items: [
-          { name: 'Raymarching', slug: 'raymarching' },
-          { name: 'WebGL', slug: 'webgl' },
-          { name: 'Blender', slug: 'blender' },
-          { name: 'Other side projects', slug: 'other-side-works' },
-        ],
-      },
-    ],
-  },
+  en: WORKS_EN,
+  zh: WORKS_EN,
 }
 
 // 板块配图（横向画廊每张卡片左侧的整高封面）。放到 public/works/covers/ 下。
 // 缺图时左栏用大编号渐变占位，放入图片后自动点亮。
-export const SECTION_COVERS: Record<string, string> = {
-  ad: `${import.meta.env.BASE_URL}works/covers/ad.jpg`,
-  maker: `${import.meta.env.BASE_URL}works/covers/maker.jpg`,
-  product: `${import.meta.env.BASE_URL}works/covers/product.jpg`,
-  graphics: `${import.meta.env.BASE_URL}works/covers/graphics.jpg`,
-}
+// 目前没有可用截图，全部留空 → 显示编号占位。
+export const SECTION_COVERS: Record<string, string> = {}
 
 // 统计一个板块的作品数（items 或 groups 求和），用于索引行 hover 显示
 export function sectionCount(section: WorkSection): number {
