@@ -19,8 +19,8 @@ const NODE_LINE = 0.3 // 节点"终点"参考线：条目顶部到达视口该�
 // 上下渐变背景球（包裹相机），两端颜色可调
 function GradientBackground() {
   // glb 相机视角很窄(~23°)，只看到渐变中间一条；陡度把可见窄带拉伸出完整过渡
-  const top = '#2b3a45'
-  const bottom = '#a2947c'
+  const top = '#5f7280'
+  const bottom = '#e3d7be'
   const steep = 1.4
 
   const uniforms = useMemo(
@@ -516,13 +516,13 @@ function Post2({
   dofRangeRef: MutableRefObject<number>
 }) {
   const post = {
-    bloomIntensity: 0.6,
-    bloomThreshold: 0.82,
+    bloomIntensity: 0.3,
+    bloomThreshold: 0.9,
     dof: true,
-    startBokeh: 7.4,
-    startRange: 2.0,
-    focusBokeh: 11.0,
-    focusRange: 0.15,
+    startBokeh: 5.0,
+    startRange: 2.6,
+    focusBokeh: 5.5,
+    focusRange: 1.1,
     startBlendFrame: 48,
     endBlendFrame: RESUME_FRAMES - 50, // 末节点附近回到"起始帧"景深档（原 250−50=200）
   }

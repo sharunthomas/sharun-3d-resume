@@ -216,7 +216,15 @@ function Profile() {
         </ul>
       </div>
 
-      <p className="profile-note">Based in Trivandrum, Kerala, India · Open to lead / senior backend roles</p>
+      <p className="profile-note">
+        Based in Trivandrum, Kerala, India · Open to lead / senior backend roles
+        <span className="profile-credit">
+          3D avatar generated with{' '}
+          <a href="https://avaturn.me" target="_blank" rel="noopener noreferrer">
+            Avaturn
+          </a>
+        </span>
+      </p>
     </motion.div>
   )
 }

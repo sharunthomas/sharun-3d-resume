@@ -3,7 +3,6 @@ import { Canvas } from '@react-three/fiber'
 import { motion, useScroll, useTransform, type MotionValue } from 'framer-motion'
 import * as THREE from 'three'
 import Scene from './scene/Scene'
-import NoiseOverlay from './ui/NoiseOverlay'
 import Resume from './ui/Resume'
 import Works from './ui/Works'
 import LoadingScreen from './ui/LoadingScreen'
@@ -41,28 +40,20 @@ const COPY = {
 
 function Hero({ lang, cueOpacity }: { lang: Lang; cueOpacity: MotionValue<number> }) {
   const { title, paragraphs } = COPY[lang]
-  const aboutRef = useRef(null)
-  // 触发起点提前：about 顶部位于视口 60% 处即开始（offset[0] 进度 0），到达顶部为进度 1
-  const { scrollYProgress } = useScroll({
-    target: aboutRef,
-    offset: ['start 0.6', 'start start'],
-  })
-  // 透明度在 about 顶部升到约 30vh 时归 0：起点 60%→进度 p 时顶部在 0.6×(1−p)，
-  // 令 =0.3 解得 p=0.5，故 opacity 区间 [0, 0.5]
-  const blur = useTransform(scrollYProgress, [0, 0.5], ['blur(0px)', 'blur(16px)'])
-  const opacity = useTransform(scrollYProgress, [0, 0.5], [1, 0])
+  // 用窗口滚动驱动，而不是元素位置：Hero 贴在视口底部，用元素定位时矮视口下一进页面就已被判定为“滚动过”，
+  // 首屏文案会带着 blur/半透明出现。以 vh 为基准在任何视口高度都从 0 开始。
+  const { scrollY } = useScroll()
+  const vh = typeof window !== 'undefined' ? window.innerHeight : 800
+  const fadeEnd = vh * 0.5
+  const blur = useTransform(scrollY, [0, fadeEnd], ['blur(0px)', 'blur(16px)'])
+  const opacity = useTransform(scrollY, [0, fadeEnd], [1, 0])
   // 视差：标题上升更快、字距随滚动拉开；正文上升慢一点
-  const titleY = useTransform(scrollYProgress, [0, 1], [0, -96])
-  const bodyY = useTransform(scrollYProgress, [0, 1], [0, -52])
-  const titleSpacing = useTransform(scrollYProgress, [0, 1], ['0.01em', '0.42em'])
+  const titleY = useTransform(scrollY, [0, vh * 0.65], [0, -96])
+  const bodyY = useTransform(scrollY, [0, vh * 0.65], [0, -52])
+  const titleSpacing = useTransform(scrollY, [0, vh * 0.65], ['0.01em', '0.42em'])
   return (
     <section className="hero">
-      <motion.div
-        className="about"
-        lang={lang}
-        ref={aboutRef}
-        style={{ filter: blur, opacity }}
-      >
+      <motion.div className="about" lang={lang} style={{ filter: blur, opacity }}>
         {/* 入场动画放内层，避免其 fill 锁住 opacity 覆盖外层滚动 opacity */}
         <div className="about-intro">
           <motion.h1 className="about-title" style={{ y: titleY, letterSpacing: titleSpacing }}>
@@ -180,8 +171,7 @@ export default function App() {
         <div className="hero-meta hm-right">Based in Trivandrum</div>
       </motion.div>
 
-      {/* 全屏胶片噪点蒙层（multiply 混合） */}
-      <NoiseOverlay />
+      {/* 全屏胶片噪点已移除：第二个 WebGL 上下文在集显上过重，且颗粒盖过了画面 */}
 
       {/* 可滚动内容 */}
       <main className="content">
