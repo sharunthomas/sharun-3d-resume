@@ -41,7 +41,12 @@ armature = next(o for o in bpy.data.objects if o.type == "ARMATURE")
 meshes = [o for o in bpy.data.objects if o.type == "MESH"]
 print("meshes:", [m.name for m in meshes])
 
-# pose the character, then freeze the deformation into the mesh
+# Pose the character, then bake that deformation into the mesh VERTICES while
+# keeping the rig for cursor-driven head movement.
+#
+# Order matters: applying the pose as "rest" does not move vertices, so glTF
+# (whose inverse bind matrices come from the rest pose) would export the T-pose.
+# Bake the modifier first, then reset the rig to rest and re-attach the skin.
 scene.frame_set(POSE_FRAME)
 bpy.context.view_layer.update()
 
@@ -54,18 +59,28 @@ for obj in meshes:
                 bpy.ops.object.modifier_apply(modifier=mod.name)
             except RuntimeError as exc:
                 print("modifier_apply failed on", obj.name, exc)
-    # unparent without moving the geometry
-    mw = obj.matrix_world.copy()
-    obj.parent = None
-    obj.matrix_world = mw
     obj.select_set(False)
 
-# remove the rig and its idle action — the baked meshes no longer need them
-for obj in [o for o in bpy.data.objects if o.type == "ARMATURE"]:
-    bpy.data.objects.remove(obj, do_unlink=True)
+# drop the imported idle, then return the rig to its rest pose
+if armature.animation_data:
+    armature.animation_data.action = None
 for act in list(bpy.data.actions):
-    if act.users == 0:
+    try:
         bpy.data.actions.remove(act)
+    except RuntimeError as exc:
+        print("could not remove action", act.name, exc)
+
+bpy.context.view_layer.objects.active = armature
+bpy.ops.object.mode_set(mode="POSE")
+bpy.ops.pose.select_all(action="SELECT")
+bpy.ops.pose.transforms_clear()
+bpy.ops.object.mode_set(mode="OBJECT")
+
+# re-skin: the mesh is now modelled in the standing pose, rig is at rest
+for obj in meshes:
+    if not any(m.type == "ARMATURE" for m in obj.modifiers):
+        mod = obj.modifiers.new(name="Armature", type="ARMATURE")
+        mod.object = armature
 
 # ---------------------------------------------------------------- focus anchors
 def empty(name, x, y, z):
@@ -92,13 +107,13 @@ cam.rotation_mode = "QUATERNION"
 # Blender is Z-up and the character faces -Y, so the camera sits at -Y.
 # The look-at x offset pushes the figure left of centre, clear of the résumé column.
 STOPS = [
-    (0, (0.62, -2.85, 1.86), (0.26, 0.0, 1.58)),
-    (50, (1.75, -3.70, 1.62), (0.16, 0.0, 1.34)),
-    (100, (-1.60, -3.80, 1.56), (0.16, 0.0, 1.34)),
-    (150, (1.85, -3.45, 1.64), (0.16, 0.0, 1.36)),
-    (200, (-1.75, -3.55, 1.68), (0.16, 0.0, 1.38)),
-    (250, (0.65, -3.90, 1.62), (0.14, 0.0, 1.30)),
-    (TOTAL_FRAMES, (2.55, -3.60, 1.50), (0.20, 0.0, 1.14)),
+    (0, (0.72, -3.25, 1.92), (0.36, 0.0, 1.56)),
+    (50, (1.85, -4.15, 1.66), (0.42, 0.0, 1.34)),
+    (100, (-1.70, -4.25, 1.60), (0.42, 0.0, 1.34)),
+    (150, (1.95, -3.90, 1.68), (0.42, 0.0, 1.36)),
+    (200, (-1.85, -4.00, 1.72), (0.42, 0.0, 1.38)),
+    (250, (0.75, -4.35, 1.66), (0.40, 0.0, 1.30)),
+    (TOTAL_FRAMES, (2.75, -4.05, 1.54), (0.32, 0.0, 1.14)),
 ]
 
 prev = None

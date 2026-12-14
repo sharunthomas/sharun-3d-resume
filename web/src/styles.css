@@ -1816,3 +1816,13 @@ canvas {
 .wk-card[data-section='enterprise'] .wk-card-cover-ph {
   background: radial-gradient(120% 120% at 30% 25%, rgba(179, 136, 255, 0.32), rgba(22, 12, 40, 0.97));
 }
+
+/* Mid-width screens: narrow the résumé column so it doesn't sit on the figure */
+@media (min-width: 641px) and (max-width: 1100px) {
+  .resume-title,
+  .timeline,
+  .resume .profile {
+    width: min(420px, 64vw);
+    margin-right: 4vw;
+  }
+}

@@ -1,6 +1,7 @@
 import { Suspense, useMemo, useRef, useEffect, type MutableRefObject } from 'react'
 import { useThree, useFrame } from '@react-three/fiber'
 import { useGLTF } from '@react-three/drei'
+import { clone as cloneSkeleton } from 'three/examples/jsm/utils/SkeletonUtils.js'
 import { EffectComposer, Bloom, DepthOfField, SMAA } from '@react-three/postprocessing'
 import * as THREE from 'three'
 import Env from './Env'
@@ -134,7 +135,7 @@ function Man2({
   const cam = {
     damping: 0.1,
     dwell: 0.35,
-    parallax: 4,
+    parallax: 2.4,
     parallaxEase: 0.1,
     mobilePullback: 1.2,
     mobileTimelineShift: 0.12,
@@ -152,13 +153,27 @@ function Man2({
     crossRadius: 0.25,
   }
 
+  // 头部跟随光标（模型保留骨骼，头/颈按比例转动）；idle 用脊柱轻微摆动
+  const look = {
+    enabled: true,
+    maxYaw: 24,
+    maxPitch: 11,
+    neckShare: 0.4,
+    smooth: 0.16,
+    idleSway: 0.012,
+    idleBob: 0.0035,
+  }
+
   const get = useThree((s) => s.get)
   const { scene, animations } = useGLTF(`${import.meta.env.BASE_URL}models/me.glb`)
 
   // 克隆模型；收集眼睛对象、聚焦锚点对象、glb 自带相机、各锚点景深开关
-  const { model, eyes, points, startPoint, glbCam, focusNode, dof } = useMemo(() => {
-    const clone = scene.clone(true)
+  const { model, eyes, points, startPoint, glbCam, focusNode, dof, bones } = useMemo(() => {
+    // SkeletonUtils.clone 才会正确重建骨架绑定；Object3D.clone 会让蒙皮网格
+    // 仍指向原始骨骼（模型僵在绑定姿势或直接变形）。
+    const clone = cloneSkeleton(scene) as any
     const eyes: any[] = []
+    const bones: any[] = []
     const pmap: Record<string, any> = {}
     let startPoint: any = null
     let glbCam: any = null
@@ -169,6 +184,14 @@ function Man2({
         o.receiveShadow = true
       }
       if (o.isCamera) glbCam = o
+      if (o.isBone && /^(Head|Neck|Hips|Spine1?|Spine2)$/i.test(o.name)) {
+        bones.push({
+          obj: o,
+          name: o.name,
+          base: o.quaternion.clone(),
+          basePos: o.position.clone(),
+        })
+      }
       // 首页锚点：兼容旧名 focus-start 与 intro3d 统一命名 focus-0
       if (o.name === 'focus-start' || o.name === 'focus-0') startPoint = o
       if (o.name === 'focus-works') focusNode = o
@@ -212,6 +235,7 @@ function Man2({
     return {
       model: clone,
       eyes,
+      bones,
       points: pts,
       startPoint: start,
       glbCam,
@@ -300,7 +324,7 @@ function Man2({
   const paraEuler = useRef(new THREE.Euler(0, 0, 0, 'YXZ'))
   const paraQuat = useRef(new THREE.Quaternion())
 
-  useFrame((_, dt) => {
+  useFrame((state, dt) => {
     const a = 1 - Math.pow(cam.damping, dt)
 
     // 1) 由履历锚点（文档坐标）算连续索引 s：
@@ -465,7 +489,39 @@ function Man2({
       }
     }
 
-    // 4) 眼睛跟随（用当前激活相机做屏幕投影）；移动端 / 触屏则跳过
+    // 4) 头部跟随光标 + 轻微 idle（骨骼在 bake 时保留，见 web/tools/bake-avatar.py）
+    const tNow = state.clock.elapsedTime
+    for (const b of bones) {
+      if (b.name === 'Hips') {
+        b.obj.position.y = b.basePos.y + Math.sin(tNow * 1.15) * look.idleBob
+      } else if (b.name === 'Spine') {
+        tmpEuler.current.set(0, 0, Math.sin(tNow * 0.55) * look.idleSway)
+        tmpQuat.current.setFromEuler(tmpEuler.current)
+        desiredQuat.current.copy(b.base).multiply(tmpQuat.current)
+        b.obj.quaternion.slerp(desiredQuat.current, 0.2)
+      }
+    }
+
+    if (look.enabled && bones.length && !isMobile.current) {
+      const headBone = bones.find((b) => b.name === 'Head')
+      if (headBone) {
+        headBone.obj.getWorldPosition(tmpVec.current).project(camera)
+        const dx = THREE.MathUtils.clamp(mouse.current.x - tmpVec.current.x, -1, 1)
+        const dy = THREE.MathUtils.clamp(mouse.current.y - tmpVec.current.y, -1, 1)
+        const yaw = dx * THREE.MathUtils.degToRad(look.maxYaw)
+        const pitch = -dy * THREE.MathUtils.degToRad(look.maxPitch)
+        for (const b of bones) {
+          if (b.name !== 'Head' && b.name !== 'Neck') continue
+          const share = b.name === 'Head' ? 1 : look.neckShare
+          tmpEuler.current.set(pitch * share, yaw * share, 0)
+          tmpQuat.current.setFromEuler(tmpEuler.current)
+          desiredQuat.current.copy(b.base).multiply(tmpQuat.current)
+          b.obj.quaternion.slerp(desiredQuat.current, look.smooth)
+        }
+      }
+    }
+
+    // 5) 眼睛跟随（用当前激活相机做屏幕投影）；移动端 / 触屏则跳过
     if (!eye.enabled || eyes.length === 0 || isMobile.current) return
     const sx = eye.invertX ? -1 : 1
     const sy = eye.invertY ? -1 : 1
