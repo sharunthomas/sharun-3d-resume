@@ -19,19 +19,22 @@ const NODE_LINE = 0.3 // 节点"终点"参考线：条目顶部到达视口该�
 // 上下渐变背景球（包裹相机），两端颜色可调
 function GradientBackground() {
   // glb 相机视角很窄(~23°)，只看到渐变中间一条；陡度把可见窄带拉伸出完整过渡
-  const top = '#5f7280'
-  const bottom = '#e3d7be'
-  const steep = 1.4
+  const top = '#141033'
+  const mid = '#7b2d8e'
+  const bottom = '#ff8a5c'
+  const steep = 2.6
 
   const uniforms = useMemo(
     () => ({
       uTop: { value: new THREE.Color() },
+      uMid: { value: new THREE.Color() },
       uBottom: { value: new THREE.Color() },
       uSteep: { value: 1 },
     }),
     []
   )
   uniforms.uTop.value.set(top)
+  uniforms.uMid.value.set(mid)
   uniforms.uBottom.value.set(bottom)
   uniforms.uSteep.value = steep
 
@@ -51,13 +54,17 @@ function GradientBackground() {
         `}
         fragmentShader={/* glsl */ `
           uniform vec3 uTop;
+          uniform vec3 uMid;
           uniform vec3 uBottom;
           uniform float uSteep;
           varying vec3 vDir;
           void main() {
-            // 以地平线(y=0)为中心按陡度拉伸，narrow-fov 下也能看到完整过渡
+            // 三停渐变：底部暖色 → 中部紫 → 顶部深靛，窄视场下也能看到完整过渡
             float t = clamp(vDir.y * uSteep * 0.5 + 0.5, 0.0, 1.0);
-            gl_FragColor = vec4(mix(uBottom, uTop, t), 1.0);
+            vec3 col = t < 0.5
+              ? mix(uBottom, uMid, smoothstep(0.0, 0.5, t))
+              : mix(uMid, uTop, smoothstep(0.5, 1.0, t));
+            gl_FragColor = vec4(col, 1.0);
           }
         `}
       />

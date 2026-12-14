@@ -1664,3 +1664,155 @@ canvas {
     gap: 1.9em;
   }
 }
+
+/* ==================================================================
+   Vibrant pass — colour only (no layout changes), appended last so it
+   wins over the base rules at equal specificity.
+   ================================================================== */
+:root {
+  --accent: #ffb703;
+  --accent-2: #4cc9f0;
+  --accent-3: #ff5d8f;
+  --accent-4: #7ae582;
+  --accent-5: #b388ff;
+}
+
+/* gradient display type */
+.about-title,
+.resume-title,
+.wk-gallery-title {
+  background: linear-gradient(96deg, #ffd166 0%, #ff8fab 52%, #b388ff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 3px 22px rgba(255, 140, 170, 0.22));
+}
+
+.about-body {
+  color: rgba(255, 250, 240, 0.96);
+  text-shadow: 0 1px 18px rgba(16, 8, 28, 0.65);
+}
+
+.hero-meta {
+  color: rgba(255, 245, 232, 0.62);
+}
+.hero-meta .hm-name {
+  color: rgba(255, 250, 240, 0.92);
+}
+
+.scroll-cue-label {
+  color: rgba(255, 240, 220, 0.75);
+}
+
+/* timeline */
+.timeline::before {
+  background: linear-gradient(rgba(255, 183, 3, 0.6), rgba(179, 136, 255, 0.18));
+}
+.tl-dot {
+  background: var(--accent);
+  box-shadow: 0 0 0 4px rgba(255, 183, 3, 0.15), 0 0 20px rgba(255, 183, 3, 0.7);
+}
+.tl-period {
+  color: var(--accent-2);
+}
+.tl-place {
+  color: #fffdf7;
+}
+.tl-role {
+  color: rgba(255, 250, 240, 0.82);
+}
+.tl-tech {
+  color: rgba(122, 229, 130, 0.85);
+}
+
+/* chips, per group */
+.tag {
+  border-color: rgba(255, 255, 255, 0.14);
+}
+.profile-block.tone-amber .tag {
+  border-color: rgba(255, 183, 3, 0.42);
+  background: rgba(255, 183, 3, 0.1);
+  color: #ffd98a;
+}
+.profile-block.tone-cyan .tag {
+  border-color: rgba(76, 201, 240, 0.42);
+  background: rgba(76, 201, 240, 0.1);
+  color: #a9e8ff;
+}
+.profile-block.tone-mint .tag {
+  border-color: rgba(122, 229, 130, 0.42);
+  background: rgba(122, 229, 130, 0.1);
+  color: #b8f5bd;
+}
+.profile-block.tone-rose .tag {
+  border-color: rgba(255, 93, 143, 0.45);
+  background: rgba(255, 93, 143, 0.1);
+  color: #ffb3c8;
+}
+.profile-block.tone-violet .tag {
+  border-color: rgba(179, 136, 255, 0.45);
+  background: rgba(179, 136, 255, 0.1);
+  color: #d6c2ff;
+}
+
+.profile-heading {
+  color: rgba(255, 240, 220, 0.55);
+}
+
+/* download button */
+.resume-download {
+  background: linear-gradient(115deg, #ffc531 0%, #ff7a59 100%);
+  border-color: transparent;
+  color: #2a1405;
+  font-weight: 600;
+  box-shadow: 0 10px 34px rgba(255, 130, 80, 0.3);
+}
+.resume-download:hover {
+  background: linear-gradient(115deg, #ffd166 0%, #ff8a6a 100%);
+  border-color: transparent;
+  color: #2a1405;
+}
+
+.contact-link:hover {
+  color: var(--accent);
+}
+.profile-credit a:hover {
+  color: rgba(255, 240, 220, 0.9);
+}
+
+/* works */
+.wk-card-no {
+  color: var(--accent);
+}
+.wk-card-tagline {
+  color: rgba(255, 220, 190, 0.72);
+}
+.wk-card-cover-no {
+  color: rgba(255, 255, 255, 0.24);
+}
+.wk-line-num {
+  color: #ffc531;
+}
+.wk-line-tag {
+  color: rgba(150, 224, 255, 0.72);
+}
+.wk-line-tag::before {
+  color: rgba(150, 224, 255, 0.4);
+}
+.wk-foot-val.accent {
+  color: var(--accent);
+}
+
+.wk-card[data-section='platform'] .wk-card-cover-ph {
+  background: radial-gradient(120% 120% at 30% 25%, rgba(255, 183, 3, 0.34), rgba(34, 20, 6, 0.97));
+}
+.wk-card[data-section='messaging'] .wk-card-cover-ph {
+  background: radial-gradient(120% 120% at 30% 25%, rgba(76, 201, 240, 0.32), rgba(6, 24, 34, 0.97));
+}
+.wk-card[data-section='care'] .wk-card-cover-ph {
+  background: radial-gradient(120% 120% at 30% 25%, rgba(122, 229, 130, 0.3), rgba(8, 30, 16, 0.97));
+}
+.wk-card[data-section='enterprise'] .wk-card-cover-ph {
+  background: radial-gradient(120% 120% at 30% 25%, rgba(179, 136, 255, 0.32), rgba(22, 12, 40, 0.97));
+}

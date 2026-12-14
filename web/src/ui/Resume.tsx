@@ -41,7 +41,7 @@ const ENTRIES: ResumeEntry[] = [
   {
     period: 'Jul 2024 – Apr 2025',
     place: 'Expedia UMP · Unified Messaging Platform',
-    role: 'IBS Software Services / Expedia Group · Trivandrum',
+    role: 'IBS Software Services · Expedia Group account · Trivandrum',
     points: [
       'Led assessment and remediation of security vulnerabilities across the legacy services powering outbound email, SMS and push.',
       'Upgraded and hardened applications to improve stability and performance, and worked with Expedia teams to clear technical debt.',
@@ -76,28 +76,32 @@ const ENTRIES: ResumeEntry[] = [
   },
 ]
 
-const TOOLKIT: { heading: string; items: string[] }[] = [
+const TOOLKIT: { heading: string; tone: string; items: string[] }[] = [
   {
     heading: 'Languages & frameworks',
+    tone: 'amber',
     items: ['Java', 'Spring Boot', 'Spring MVC', 'Hibernate', 'JOOQ', 'TypeScript', 'JavaScript', 'Angular', 'Node.js'],
   },
   {
     heading: 'Architecture',
+    tone: 'cyan',
     items: ['Microservices', 'REST APIs', 'OAuth 2.0 / JWT', 'WebSockets', 'RabbitMQ', 'Distributed tracing'],
   },
   {
     heading: 'Data',
+    tone: 'mint',
     items: ['MySQL', 'PostgreSQL', 'Elasticsearch', 'Schema design', 'SQL tuning'],
   },
   {
     heading: 'Platform & ops',
+    tone: 'rose',
     items: ['AWS', 'Jenkins', 'Git', 'SVN', 'Jira', 'Linux / Ubuntu', 'Agile delivery'],
   },
 ]
 
-const FACTS: { heading: string; items: string[] }[] = [
-  { heading: 'Languages', items: ['English', 'Malayalam', 'Hindi', 'Tamil'] },
-  { heading: 'Off the clock', items: ['Basketball', 'Gym', 'Films & series'] },
+const FACTS: { heading: string; tone: string; items: string[] }[] = [
+  { heading: 'Languages', tone: 'violet', items: ['English', 'Malayalam', 'Hindi', 'Tamil'] },
+  { heading: 'Off the clock', tone: 'amber', items: ['Basketball', 'Gym', 'Films & series'] },
 ]
 
 // 履历条目依次对应 glb 里的聚焦锚点（相机停靠点），顺序须与 entries 一致。
@@ -167,7 +171,7 @@ function Profile() {
     >
       <div className="profile-grid">
         {TOOLKIT.map((g) => (
-          <div className="profile-block" key={g.heading}>
+          <div className={`profile-block tone-${g.tone}`} key={g.heading}>
             <h4 className="profile-heading">{g.heading}</h4>
             <ul className="tag-list">
               {g.items.map((it) => (
@@ -179,7 +183,7 @@ function Profile() {
           </div>
         ))}
         {FACTS.map((g) => (
-          <div className="profile-block" key={g.heading}>
+          <div className={`profile-block tone-${g.tone}`} key={g.heading}>
             <h4 className="profile-heading">{g.heading}</h4>
             <ul className="tag-list">
               {g.items.map((it) => (

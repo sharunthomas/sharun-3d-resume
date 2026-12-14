@@ -44,7 +44,7 @@ function SectionCard({
   const [coverError, setCoverError] = useState(false)
   const cover = SECTION_COVERS[section.id]
   return (
-    <div className="wk-card">
+    <div className="wk-card" data-section={section.id}>
       <div className="wk-card-head">
         <span className="wk-card-no">{section.no}</span>
         <h3 className="wk-card-title">{section.title}</h3>
